@@ -33,6 +33,16 @@ heatmaps/overlays for correctly detected manipulated samples, and measures wheth
 the hottest heatmap pixel is close to the CSV manipulation coordinate. It reports
 Euclidean distance, Hit@16, Hit@32, and top-region containment.
 
+Those heatmaps stay on this repository's Grad-CAM. `gradcam_target_layer` in
+`src/models.py` hooks `layer4[-1]` for ResNet and `features[-1]` for
+EfficientNet-B0. The ResNet block ends in ReLU and the EfficientNet block ends
+in SiLU. After that tensor the head is dropout and one linear layer.
+`gradcam-shapley/compare_class_target.py` calls the pytorch-grad-cam library's
+ShapleyCAM on that same pattern. The second-order term is missing there, so the
+weights match Grad-CAM. A smooth activation changes them only when it still sits
+after the hooked layer. The warning for the missing term is
+[pull request 619](https://github.com/jacobgil/pytorch-grad-cam/pull/619).
+
 Run one checkpoint:
 
 ```bash
